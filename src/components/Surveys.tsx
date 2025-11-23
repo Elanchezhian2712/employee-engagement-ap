@@ -150,60 +150,71 @@ function SurveyForm({
   return (
     <div className="p-4 lg:p-8">
       <div className="max-w-3xl mx-auto">
-        <button onClick={onCancel} className="text-blue-600 hover:text-blue-700 mb-6">
+        <button onClick={onCancel} className="text-blue-600 hover:text-blue-700 mb-6 font-medium">
           ← Back to Surveys
         </button>
 
-        <div className="bg-white rounded-xl p-8 border border-gray-200">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">{survey.title}</h2>
-          {survey.description && <p className="text-gray-600 mb-8">{survey.description}</p>}
+        <div className="bg-white rounded-xl p-8 border border-gray-200 shadow-sm">
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">{survey.title}</h2>
+          {survey.description && <p className="text-gray-600 mb-8 text-lg">{survey.description}</p>}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-8">
             {questions.map((question, index) => (
-              <div key={question.id} className="space-y-3">
-                <label className="block text-sm font-medium text-gray-900">
-                  {index + 1}. {question.question_text}
+              <div key={question.id} className="space-y-3 p-5 bg-gray-50 rounded-xl border border-gray-100">
+                <label className="block text-lg font-medium text-gray-900">
+                  <span className="text-gray-400 font-bold mr-2">0{index + 1}</span>
+                  {question.question_text}
                 </label>
 
+                {/* LOGIC: Check for Multiple Choice options from Database */}
                 {question.question_type === 'multiple_choice' && question.options && (
-                  <div className="space-y-2">
-                    {question.options.map((option: any) => (
-                      <label key={option.value} className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                  <div className="space-y-3 mt-3">
+                    {(question.options as any[]).map((option: any, optIndex: number) => (
+                      <label 
+                        key={optIndex} 
+                        className={`flex items-center gap-3 p-4 border rounded-lg cursor-pointer transition-all ${
+                          answers[question.id] === option.value 
+                            ? 'border-blue-500 bg-blue-50 ring-1 ring-blue-500' 
+                            : 'border-gray-200 bg-white hover:border-blue-300 hover:shadow-md'
+                        }`}
+                      >
                         <input
                           type="radio"
                           name={question.id}
                           value={option.value}
                           onChange={(e) => setAnswers({ ...answers, [question.id]: e.target.value })}
                           required
-                          className="w-4 h-4 text-blue-600"
+                          className="w-5 h-5 text-blue-600 focus:ring-blue-500"
                         />
-                        <span className="text-gray-700">{option.label}</span>
+                        <span className="text-gray-700 font-medium">{option.label}</span>
                       </label>
                     ))}
                   </div>
                 )}
 
+                {/* LOGIC: Text Input */}
                 {question.question_type === 'text' && (
                   <textarea
                     onChange={(e) => setAnswers({ ...answers, [question.id]: e.target.value })}
                     required
-                    rows={4}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    rows={3}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
                     placeholder="Type your answer here..."
                   />
                 )}
 
+                {/* LOGIC: Rating Buttons */}
                 {question.question_type === 'rating' && (
-                  <div className="flex gap-2">
+                  <div className="flex gap-3 mt-2">
                     {[1, 2, 3, 4, 5].map((rating) => (
                       <button
                         key={rating}
                         type="button"
                         onClick={() => setAnswers({ ...answers, [question.id]: rating })}
-                        className={`w-12 h-12 rounded-lg border-2 font-semibold transition-all ${
+                        className={`w-14 h-14 rounded-xl border-2 font-bold text-xl transition-all transform hover:scale-105 ${
                           answers[question.id] === rating
-                            ? 'border-blue-600 bg-blue-50 text-blue-600'
-                            : 'border-gray-300 hover:border-blue-300'
+                            ? 'border-blue-600 bg-blue-600 text-white shadow-lg scale-105'
+                            : 'border-gray-200 bg-white text-gray-500 hover:border-blue-300 hover:text-blue-600'
                         }`}
                       >
                         {rating}
@@ -214,18 +225,18 @@ function SurveyForm({
               </div>
             ))}
 
-            <div className="flex gap-3 pt-4">
+            <div className="flex gap-4 pt-6 border-t border-gray-100">
               <button
                 type="submit"
-                className="flex-1 bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+                className="flex-1 bg-blue-600 text-white py-3.5 rounded-xl font-bold text-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 shadow-lg shadow-blue-200"
               >
-                <CheckCircle className="w-5 h-5" />
+                <CheckCircle className="w-6 h-6" />
                 Submit Survey
               </button>
               <button
                 type="button"
                 onClick={onCancel}
-                className="px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="px-8 py-3.5 border border-gray-300 rounded-xl font-medium hover:bg-gray-50 text-gray-700 transition-colors"
               >
                 Cancel
               </button>
@@ -241,9 +252,27 @@ function CreateSurveyModal({ onClose, onCreated }: { onClose: () => void; onCrea
   const { profile } = useAuth();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [questions, setQuestions] = useState<Array<{ text: string; type: string }>>([
-    { text: '', type: 'multiple_choice' },
+  const [questions, setQuestions] = useState<Array<{ text: string; type: string; options: string[] }>>([
+    { text: '', type: 'multiple_choice', options: ['Option 1', 'Option 2'] },
   ]);
+
+  const handleOptionChange = (qIndex: number, oIndex: number, value: string) => {
+    const newQuestions = [...questions];
+    newQuestions[qIndex].options[oIndex] = value;
+    setQuestions(newQuestions);
+  };
+
+  const addOption = (qIndex: number) => {
+    const newQuestions = [...questions];
+    newQuestions[qIndex].options.push(`Option ${newQuestions[qIndex].options.length + 1}`);
+    setQuestions(newQuestions);
+  };
+
+  const removeOption = (qIndex: number, oIndex: number) => {
+    const newQuestions = [...questions];
+    newQuestions[qIndex].options = newQuestions[qIndex].options.filter((_, i) => i !== oIndex);
+    setQuestions(newQuestions);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -268,10 +297,7 @@ function CreateSurveyModal({ onClose, onCreated }: { onClose: () => void; onCrea
         order_index: index,
         options:
           q.type === 'multiple_choice'
-            ? [
-                { value: 'option1', label: 'Option 1' },
-                { value: 'option2', label: 'Option 2' },
-              ]
+            ? q.options.map((opt) => ({ value: opt.toLowerCase().replace(/\s/g, '_'), label: opt }))
             : null,
       }));
 
@@ -308,47 +334,91 @@ function CreateSurveyModal({ onClose, onCreated }: { onClose: () => void; onCrea
             />
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             <label className="block text-sm font-medium text-gray-700">Questions</label>
-            {questions.map((q, index) => (
-              <div key={index} className="flex gap-2">
-                <input
-                  type="text"
-                  value={q.text}
-                  onChange={(e) => {
-                    const newQuestions = [...questions];
-                    newQuestions[index].text = e.target.value;
-                    setQuestions(newQuestions);
-                  }}
-                  placeholder={`Question ${index + 1}`}
-                  required
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                />
-                <select
-                  value={q.type}
-                  onChange={(e) => {
-                    const newQuestions = [...questions];
-                    newQuestions[index].type = e.target.value;
-                    setQuestions(newQuestions);
-                  }}
-                  className="px-4 py-2 border border-gray-300 rounded-lg"
-                >
-                  <option value="multiple_choice">Multiple Choice</option>
-                  <option value="text">Text</option>
-                  <option value="rating">Rating</option>
-                </select>
+            {questions.map((q, qIndex) => (
+              <div key={qIndex} className="p-4 bg-gray-50 rounded-lg border border-gray-200 space-y-3">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={q.text}
+                    onChange={(e) => {
+                      const newQuestions = [...questions];
+                      newQuestions[qIndex].text = e.target.value;
+                      setQuestions(newQuestions);
+                    }}
+                    placeholder={`Question ${qIndex + 1}`}
+                    required
+                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  />
+                  <select
+                    value={q.type}
+                    onChange={(e) => {
+                      const newQuestions = [...questions];
+                      newQuestions[qIndex].type = e.target.value;
+                      setQuestions(newQuestions);
+                    }}
+                    className="px-4 py-2 border border-gray-300 rounded-lg"
+                  >
+                    <option value="multiple_choice">Multiple Choice</option>
+                    <option value="text">Text</option>
+                    <option value="rating">Rating</option>
+                  </select>
+                </div>
+
+                {q.type === 'multiple_choice' && (
+                  <div className="pl-4 space-y-2 border-l-2 border-blue-200">
+                    <p className="text-xs font-semibold text-gray-500 uppercase">Answer Options</p>
+                    {q.options.map((option, oIndex) => (
+                      <div key={oIndex} className="flex items-center gap-2">
+                        <div className="w-2 h-2 rounded-full bg-gray-400"></div>
+                        <input
+                          type="text"
+                          value={option}
+                          onChange={(e) => handleOptionChange(qIndex, oIndex, e.target.value)}
+                          className="flex-1 px-3 py-1 text-sm border border-gray-300 rounded hover:border-blue-400 focus:border-blue-500 outline-none"
+                        />
+                        {q.options.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeOption(qIndex, oIndex)}
+                            className="text-red-400 hover:text-red-600"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => addOption(qIndex)}
+                      className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
+                    >
+                      + Add Option
+                    </button>
+                  </div>
+                )}
+
+                {q.type === 'rating' && (
+                  <div className="pl-4">
+                    <span className="inline-block px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-medium rounded-full">
+                      ⭐ Scale: 1 to 5 stars
+                    </span>
+                  </div>
+                )}
               </div>
             ))}
+            
             <button
               type="button"
-              onClick={() => setQuestions([...questions, { text: '', type: 'multiple_choice' }])}
-              className="text-blue-600 hover:text-blue-700 text-sm"
+              onClick={() => setQuestions([...questions, { text: '', type: 'multiple_choice', options: ['Option 1', 'Option 2'] }])}
+              className="w-full py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-blue-400 hover:text-blue-500 transition-colors"
             >
-              + Add Question
+              + Add Another Question
             </button>
           </div>
 
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 pt-4 border-t border-gray-100">
             <button
               type="submit"
               className="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700"
