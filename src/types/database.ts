@@ -7,6 +7,7 @@ export interface Profile {
   position?: string;
   points: number;
   level: number;
+  role?: 'admin' | 'user';  
   created_at: string;
   updated_at: string;
 }

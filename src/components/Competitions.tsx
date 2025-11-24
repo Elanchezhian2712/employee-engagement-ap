@@ -211,13 +211,15 @@ export function Competitions() {
     <div className="p-4 lg:p-8">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-gray-900">Competitions</h2>
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
-        >
-          <Plus className="w-5 h-5" />
-          Create Competition
-        </button>
+       {profile?.role === 'admin' && (
+  <button
+    onClick={() => setShowCreateModal(true)}
+    className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
+  >
+    <Plus className="w-5 h-5" />
+    Create Competition
+  </button>
+)}
       </div>
 
       {competitions.length > 0 ? (
@@ -283,7 +285,13 @@ export function Competitions() {
         </div>
       )}
 
-      {showCreateModal && <CreateCompetitionModal onClose={() => setShowCreateModal(false)} onCreated={fetchCompetitions} />}
+      {profile?.role === 'admin' && showCreateModal && (
+    <CreateCompetitionModal 
+        onClose={() => setShowCreateModal(false)} 
+        onCreated={fetchCompetitions} 
+    />
+)}
+
     </div>
   );
 }

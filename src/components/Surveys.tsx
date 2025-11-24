@@ -79,13 +79,16 @@ export function Surveys() {
     <div className="p-4 lg:p-8">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-gray-900">Active Surveys</h2>
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          <Plus className="w-5 h-5" />
-          Create Survey
-        </button>
+        {profile?.role === 'admin' && (
+  <button
+    onClick={() => setShowCreateModal(true)}
+    className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+  >
+    <Plus className="w-5 h-5" />
+    Create Survey
+  </button>
+)}
+
       </div>
 
       {surveys.length > 0 ? (
@@ -124,7 +127,13 @@ export function Surveys() {
         </div>
       )}
 
-      {showCreateModal && <CreateSurveyModal onClose={() => setShowCreateModal(false)} onCreated={fetchSurveys} />}
+     {profile?.role === 'admin' && showCreateModal && (
+    <CreateSurveyModal 
+        onClose={() => setShowCreateModal(false)} 
+        onCreated={fetchSurveys} 
+    />
+)}
+
     </div>
   );
 }
