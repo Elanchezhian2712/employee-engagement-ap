@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { LogIn } from 'lucide-react';
+// import { LogIn } from 'lucide-react';
+import engageLogo from '../assets/logo.png';
 
 export function Auth() {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -33,11 +34,8 @@ export function Auth() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-8">
         <div className="flex justify-center mb-6">
-          <div className="bg-blue-600 p-3 rounded-xl">
-            <LogIn className="w-8 h-8 text-white" />
-          </div>
+            <img src={engageLogo} alt="Engage Logo" className="h-20" />
         </div>
-
         <h1 className="text-3xl font-bold text-center text-gray-900 mb-2">
           Employee Engagement
         </h1>
